@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { Check, Plus, Timer, Pause, Play, SkipForward } from "lucide-react";
 import { Modal } from "./components";
-import { setCount, volume } from "./data";
+import { estimated1RM, exerciseGuide, setCount, volume } from "./data";
 import type { Session } from "./data";
+
+const REST_PRESETS = [60, 90, 120, 180] as const;
+
 export default function Workout({
   draft,
   history,
@@ -19,6 +22,7 @@ export default function Workout({
   onDiscard: () => void;
 }) {
   const [now, setNow] = useState(Date.now());
+  const [restDuration, setRestDuration] = useState(90);
   const [restEnd, setRestEnd] = useState<number | null>(null);
   const [paused, setPaused] = useState<number | null>(null);
   const [confirm, setConfirm] = useState(false);
@@ -28,14 +32,23 @@ export default function Workout({
   }, []);
   const rest =
     paused ?? Math.max(0, Math.ceil(((restEnd ?? now) - now) / 1000));
+  const restRatio = Math.min(1, Math.max(0, rest / Math.max(restDuration, 1)));
   const elapsed = Math.max(0, Math.floor((now - draft.started) / 1000));
   const complete = setCount(draft);
+
+  const startRest = (seconds: number) => {
+    setRestDuration(seconds);
+    setRestEnd(Date.now() + seconds * 1000);
+    setPaused(null);
+  };
+
   const update = (
     ei: number,
     si: number,
     field: "weight" | "reps" | "done",
     value: number | boolean,
   ) => {
+    const exerciseName = draft.exercises[ei]?.name ?? "";
     onChange({
       ...draft,
       exercises: draft.exercises.map((e, i) =>
@@ -50,8 +63,8 @@ export default function Workout({
       ),
     });
     if (field === "done" && value) {
-      setRestEnd(Date.now() + 90000);
-      setPaused(null);
+      const guide = exerciseGuide(exerciseName);
+      startRest(guide.restSeconds);
     }
   };
   return (
@@ -67,17 +80,17 @@ export default function Workout({
         </span>
       </div>
       <p className="helper">
-        Use weights that suit you. Starter values are suggestions, not a
-        prescription. Weight is per dumbbell for dumbbell exercises.
+        Use weights that suit you. Target 1–2 reps in reserve (RIR) with full
+        range of motion. Weight is per dumbbell for dumbbell lifts.
       </p>
       {(restEnd || paused !== null) && (
         <div
-          className={`rest-timer ${rest > 0 && paused === null ? "rest-active" : ""}`}
+          className={`rest-timer ${paused !== null ? "is-paused" : ""}`}
           role="status"
         >
           <div className="rest-timer-main">
             <span className="rest-pulse" aria-hidden="true" />
-            <Timer size={19} />
+            <Timer size={18} />
             <strong>
               {rest > 0
                 ? `Rest · ${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, "0")}`
@@ -85,6 +98,18 @@ export default function Workout({
             </strong>
           </div>
           <div className="rest-timer-actions">
+            <div className="rest-presets" aria-label="Rest duration presets">
+              {REST_PRESETS.map((sec) => (
+                <button
+                  key={sec}
+                  type="button"
+                  className={`rest-preset ${restDuration === sec ? "active" : ""}`}
+                  onClick={() => startRest(sec)}
+                >
+                  {sec}s
+                </button>
+              ))}
+            </div>
             {rest > 0 && (
               <button
                 className="icon-button"
@@ -114,32 +139,48 @@ export default function Workout({
               <SkipForward size={18} />
             </button>
           </div>
-          <div className="rest-progress" aria-hidden="true">
-            <span style={{ width: `${Math.min(100, (rest / 90) * 100)}%` }} />
-          </div>
+          <span
+            className="rest-progress"
+            aria-hidden="true"
+            style={{ width: `${restRatio * 100}%` }}
+          />
         </div>
       )}
       <div className="exercise-list">
         {draft.exercises.map((exercise, ei) => {
-          const prev = [...history]
+          const prevSets = [...history]
             .reverse()
             .flatMap((s) => s.exercises)
-            .find((e) => e.name === exercise.name)
-            ?.sets.find((s) => s.done);
+            .filter((e) => e.name === exercise.name)
+            .flatMap((e) => e.sets.filter((s) => s.done));
+          const prev = prevSets[0];
+          const bestWeight = prevSets.reduce(
+            (m, s) => Math.max(m, s.weight),
+            0,
+          );
+          const guide = exerciseGuide(exercise.name);
+          const bestCurrent = exercise.sets
+            .filter((s) => s.done && s.weight > 0)
+            .reduce((m, s) => Math.max(m, estimated1RM(s.weight, s.reps)), 0);
           return (
             <section className="exercise" key={exercise.id}>
               <div className="exercise-title">
                 <span className="exercise-number">
                   {String(ei + 1).padStart(2, "0")}
                 </span>
-                <div>
-                  <h3>{exercise.name}</h3>
+                <div className="grow">
+                  <div className="exercise-head-row">
+                    <h3>{exercise.name}</h3>
+                    <span className="exercise-rir">{guide.rir}</span>
+                  </div>
                   <p>
                     {exercise.muscle}
                     {prev
                       ? ` · Last time ${prev.weight} kg × ${prev.reps}`
                       : " · No previous session"}
+                    {bestCurrent > 0 ? ` · Est. 1RM ${bestCurrent} kg` : ""}
                   </p>
+                  <p className="exercise-cue">{guide.cue}</p>
                 </div>
               </div>
               <div className="set-grid set-labels">
@@ -148,57 +189,64 @@ export default function Workout({
                 <span>Reps</span>
                 <span>Done</span>
               </div>
-              {exercise.sets.map((set, si) => (
-                <div
-                  className={`set-grid set-row ${set.done ? "set-done" : ""}`}
-                  key={si}
-                >
-                  <span>{si + 1}</span>
-                  <input
-                    aria-label={`${exercise.name} set ${si + 1} weight`}
-                    type="number"
-                    min="0"
-                    max="1000"
-                    step="0.5"
-                    value={set.weight}
-                    onChange={(e) =>
-                      update(
-                        ei,
-                        si,
-                        "weight",
-                        Math.min(1000, Math.max(0, Number(e.target.value))),
-                      )
-                    }
-                  />
-                  <input
-                    aria-label={`${exercise.name} set ${si + 1} reps`}
-                    type="number"
-                    min="0"
-                    max="1000"
-                    value={set.reps}
-                    onChange={(e) =>
-                      update(
-                        ei,
-                        si,
-                        "reps",
-                        Math.min(
-                          1000,
-                          Math.max(0, Math.floor(Number(e.target.value))),
-                        ),
-                      )
-                    }
-                  />
-                  <button
-                    className={`check-set ${set.done ? "checked" : ""}`}
-                    aria-label={`${set.done ? "Unlog" : "Log"} ${exercise.name} set ${si + 1}`}
-                    aria-pressed={set.done}
-                    disabled={!set.reps}
-                    onClick={() => update(ei, si, "done", !set.done)}
+              {exercise.sets.map((set, si) => {
+                const isPR =
+                  set.done &&
+                  bestWeight > 0 &&
+                  set.weight > bestWeight &&
+                  set.reps > 0;
+                return (
+                  <div
+                    className={`set-grid set-row ${set.done ? "set-done" : ""}`}
+                    key={si}
                   >
-                    <Check size={19} />
-                  </button>
-                </div>
-              ))}
+                    <span className="set-index">{isPR ? "PR" : si + 1}</span>
+                    <input
+                      aria-label={`${exercise.name} set ${si + 1} weight`}
+                      type="number"
+                      min="0"
+                      max="1000"
+                      step="0.5"
+                      value={set.weight}
+                      onChange={(e) =>
+                        update(
+                          ei,
+                          si,
+                          "weight",
+                          Math.min(1000, Math.max(0, Number(e.target.value))),
+                        )
+                      }
+                    />
+                    <input
+                      aria-label={`${exercise.name} set ${si + 1} reps`}
+                      type="number"
+                      min="0"
+                      max="1000"
+                      value={set.reps}
+                      onChange={(e) =>
+                        update(
+                          ei,
+                          si,
+                          "reps",
+                          Math.min(
+                            1000,
+                            Math.max(0, Math.floor(Number(e.target.value))),
+                          ),
+                        )
+                      }
+                    />
+                    <button
+                      className={`check-set ${set.done ? "checked" : ""}`}
+                      aria-label={`${set.done ? "Unlog" : "Log"} ${exercise.name} set ${si + 1}`}
+                      aria-pressed={set.done}
+                      disabled={!set.reps}
+                      onClick={() => update(ei, si, "done", !set.done)}
+                    >
+                      <Check size={19} />
+                    </button>
+                  </div>
+                );
+              })}
               <button
                 className="text-button"
                 disabled={exercise.sets.length >= 30}

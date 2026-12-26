@@ -37,10 +37,20 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           globPatterns: ["**/*.{js,css,html,svg,png,jpg,woff2}"],
+          globIgnores: ["**/webllm-*.js"],
           navigateFallback: `${base}index.html`,
         },
       }),
     ],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            webllm: ["@mlc-ai/web-llm"],
+          },
+        },
+      },
+    },
     server: { host: "0.0.0.0", port: 3000, strictPort: true },
     preview: { host: "0.0.0.0", port: 3000, strictPort: true },
   };

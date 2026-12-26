@@ -1358,7 +1358,7 @@ main {
 
 .routine-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
   counter-reset: routine;
 }
@@ -2375,8 +2375,8 @@ dialog.modal::backdrop {
     padding-bottom: calc(84px + env(safe-area-inset-bottom));
   }
   .topbar {
-    padding: 0 16px;
-    height: 58px;
+    padding: env(safe-area-inset-top) 16px 0;
+    height: calc(58px + env(safe-area-inset-top));
   }
   .today-date {
     display: none;
@@ -2494,7 +2494,7 @@ dialog.modal::backdrop {
     z-index: 20;
     isolation: isolate;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     background: var(--glass-bg);
     -webkit-backdrop-filter: saturate(180%) blur(28px);
     backdrop-filter: saturate(180%) blur(28px);
@@ -2532,7 +2532,8 @@ dialog.modal::backdrop {
     justify-content: center;
     gap: 3px;
     min-height: 48px;
-    font-size: 0.7rem;
+    padding: 4px 2px;
+    font-size: 0.66rem;
     font-weight: 500;
     color: var(--muted);
     border-radius: 999px;
@@ -2570,6 +2571,357 @@ dialog.modal::backdrop {
   .banner {
     flex-wrap: wrap;
   }
+}
+
+/* GitHub-Style 16-Week Training Consistency Heatmap */
+.heatmap-panel {
+  margin-bottom: 22px;
+}
+
+.heatmap-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.heatmap-head h2 {
+  font-size: 1.08rem;
+  margin-bottom: 4px;
+}
+
+.heatmap-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.heatmap-legend i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+
+.heatmap-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.heatmap-wrap {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 100%;
+}
+
+.heatmap-days {
+  display: grid;
+  grid-template-rows: repeat(7, 14px);
+  gap: 4px;
+  font-size: 0.68rem;
+  color: var(--subtle);
+  line-height: 14px;
+  padding-bottom: 2px;
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(14px, 1fr));
+  gap: 4px;
+  flex: 1;
+}
+
+.heatmap-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.heatmap-month {
+  height: 16px;
+  font-size: 0.68rem;
+  color: var(--subtle);
+  white-space: nowrap;
+}
+
+.hm-cell {
+  width: 100%;
+  min-width: 14px;
+  height: 14px;
+  min-height: 14px;
+  padding: 0;
+  border-radius: 3.5px;
+  border: 0.5px solid rgba(255, 255, 255, 0.06);
+  transition:
+    transform 120ms var(--ease),
+    border-color 120ms var(--ease);
+}
+
+.hm-cell.lv-0 {
+  background: #171717;
+}
+
+.hm-cell.lv-1 {
+  background: #424242;
+}
+
+.hm-cell.lv-2 {
+  background: #787878;
+}
+
+.hm-cell.lv-3 {
+  background: #bcbcbc;
+}
+
+.hm-cell.lv-4 {
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.25);
+}
+
+.hm-cell:hover:not(:disabled),
+.hm-cell.selected {
+  transform: scale(1.18);
+  border-color: var(--accent);
+  z-index: 2;
+}
+
+.hm-cell:disabled {
+  opacity: 0.25;
+}
+
+.heatmap-detail {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 0.5px solid var(--hairline);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.heatmap-detail strong {
+  color: var(--ink);
+}
+
+.pr-e1rm {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--subtle);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Evidence-Based Workout Cues & Rest Presets */
+.exercise-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.exercise-rir {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 0.5px solid var(--hairline);
+  white-space: nowrap;
+}
+
+.exercise-cue {
+  margin-top: 4px;
+  font-size: 0.76rem;
+  color: var(--subtle);
+  line-height: 1.45;
+}
+
+.rest-presets {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-right: 4px;
+}
+
+.rest-preset {
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(7, 7, 7, 0.72);
+  background: rgba(7, 7, 7, 0.08);
+  font-variant-numeric: tabular-nums;
+}
+
+.rest-preset.active {
+  background: #070707;
+  color: #ffffff;
+}
+
+/* Hybrid On-Device Local LLM Coach */
+.coach-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.coach-model-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.coach-model-head h2 {
+  font-size: 1.05rem;
+  margin-bottom: 3px;
+}
+
+.coach-status-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.coach-progress {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.coach-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.coach-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 440px;
+}
+
+.coach-messages {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.coach-bubble {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 84%;
+  padding: 13px 16px;
+  border-radius: 16px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.coach-bubble.assistant {
+  align-self: flex-start;
+  background: var(--surface-2);
+  border: 0.5px solid var(--hairline);
+  color: var(--ink);
+}
+
+.coach-bubble.user {
+  align-self: flex-end;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+.coach-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--surface-3);
+  border: 0.5px solid var(--hairline);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.coach-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.coach-chip {
+  min-height: 38px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 0.5px solid var(--border-strong);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition:
+    border-color 140ms var(--ease),
+    color 140ms var(--ease);
+}
+
+.coach-chip:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.coach-composer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 0.5px solid var(--border-strong);
+}
+
+.coach-composer input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.92rem;
+  min-height: 44px;
+}
+
+.coach-composer input:focus {
+  outline: none;
+}
+
+.coach-send {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 999px;
 }
 
 @supports not (backdrop-filter: blur(1px)) {

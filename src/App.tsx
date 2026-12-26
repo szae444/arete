@@ -7,17 +7,14 @@ import {
   ChevronRight,
   CircleHelp,
   Download,
-  Droplets,
   Dumbbell,
   Flame,
-  Home,
   Leaf,
   Minus,
   Plus,
   Settings as SettingsIcon,
   Smartphone,
   Target,
-  TrendingUp,
   Utensils,
   Wifi,
   WifiOff,
@@ -46,18 +43,29 @@ import Progress from "./Progress";
 import Landing from "./Landing";
 import Onboarding from "./Onboarding";
 import type { OnboardingResult } from "./Onboarding";
+import Coach from "./Coach";
+import {
+  IconBarbell,
+  IconCoach,
+  IconDroplet,
+  IconNutrition,
+  IconPractice,
+  IconProgress,
+} from "./icons";
 
-type Tab = "Today" | "Training" | "Nutrition" | "Progress" | "Settings";
+type Tab =
+  "Today" | "Training" | "Nutrition" | "Progress" | "Coach" | "Settings";
 type InstallEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: string }>;
 };
 const asset = (file: string) => `${import.meta.env.BASE_URL}${file}`;
 const nav = [
-  { name: "Today", icon: Home },
-  { name: "Training", icon: Dumbbell },
-  { name: "Nutrition", icon: Utensils },
-  { name: "Progress", icon: TrendingUp },
+  { name: "Today", icon: IconPractice },
+  { name: "Training", icon: IconBarbell },
+  { name: "Nutrition", icon: IconNutrition },
+  { name: "Progress", icon: IconProgress },
+  { name: "Coach", icon: IconCoach },
 ] as const;
 const fmtDate = (key: string) =>
   new Date(key + "T12:00:00").toLocaleDateString(undefined, {
@@ -251,17 +259,21 @@ export default function App() {
           ? "Fuel your everyday."
           : tab === "Progress"
             ? "Small steps. Real progress."
-            : "Make it yours.";
+            : tab === "Coach"
+              ? "Your on-device coach."
+              : "Make it yours.";
   const summary =
     tab === "Today"
       ? "A little intention. A little effort. All yours."
       : tab === "Training"
-        ? "A plan to return to. A little more each time."
+        ? "Evidence-based templates. Progressive overload built in."
         : tab === "Nutrition"
           ? "Keep track of what keeps you going."
           : tab === "Progress"
             ? "Your work, collected over time."
-            : "Your preferences, targets, and data.";
+            : tab === "Coach"
+              ? "Private, local training guidance grounded in your logbook."
+              : "Your preferences, targets, and data.";
   function NutritionCard({ full = false }: { full?: boolean }) {
     return (
       <section className="panel nutrition-card">
@@ -333,7 +345,7 @@ export default function App() {
         <SectionTitle title="Stay hydrated" />
         <div className="water-content">
           <span className="water-icon">
-            <Droplets size={26} />
+            <IconDroplet size={24} />
           </span>
           <div className="grow">
             <strong>
@@ -759,13 +771,13 @@ export default function App() {
                     key={routine.name}
                   >
                     <span className="routine-icon">
-                      <Dumbbell size={29} />
+                      <IconBarbell size={26} />
                     </span>
                     <h2>{routine.name}</h2>
                     <p>{routine.focus}</p>
                     <span className="routine-meta">
                       {routine.minutes} min · {routine.exercises.length}{" "}
-                      exercises · 12 sets
+                      exercises · {routine.exercises.length * 3} sets
                     </span>
                     <ul>
                       {routine.exercises.map(([name]) => (
@@ -925,6 +937,7 @@ export default function App() {
               }
             />
           )}
+          {tab === "Coach" && <Coach data={data} />}
           {tab === "Settings" && (
             <Settings
               key={String(data.demo)}

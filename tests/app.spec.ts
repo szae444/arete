@@ -195,6 +195,7 @@ for (const width of [320, 390, 768, 1440])
       "Training",
       "Nutrition",
       "Progress",
+      "Coach",
     ] as const) {
       const nav = page.getByRole("navigation", {
         name: width <= 650 ? "Mobile navigation" : "Main navigation",

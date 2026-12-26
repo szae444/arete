@@ -1,7 +1,22 @@
-import { Plus, Trophy, TrendingUp, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Plus, TrendingUp, Trash2 } from "lucide-react";
 import { Empty, Metric, SectionTitle } from "./components";
-import { dayKey, volume, weekDates, setCount } from "./data";
+import { IconCrown } from "./icons";
+import { dayKey, estimated1RM, volume, weekDates, setCount } from "./data";
 import type { Store, Session } from "./data";
+
+type HeatmapCell = {
+  key: string;
+  label: string;
+  sessions: number;
+  sets: number;
+  vol: number;
+  level: 0 | 1 | 2 | 3 | 4;
+  future: boolean;
+};
+
+const WEEKS_TO_SHOW = 16;
+
 export default function Progress({
   data,
   onWeight,
@@ -13,6 +28,83 @@ export default function Progress({
   onSession: (s: Session) => void;
   onDeleteWeight: (id: string) => void;
 }) {
+  const [selectedCell, setSelectedCell] = useState<HeatmapCell | null>(null);
+
+  const heatmap = useMemo(() => {
+    const byDate = new Map<
+      string,
+      { sessions: number; sets: number; vol: number }
+    >();
+    data.sessions.forEach((s) => {
+      const prev = byDate.get(s.date) ?? { sessions: 0, sets: 0, vol: 0 };
+      byDate.set(s.date, {
+        sessions: prev.sessions + 1,
+        sets: prev.sets + setCount(s),
+        vol: prev.vol + volume(s),
+      });
+    });
+
+    const todayKey = dayKey();
+    const cols: { month: string; days: HeatmapCell[] }[] = [];
+    let lastMonth = "";
+    let activeDays = 0;
+
+    for (let offset = -(WEEKS_TO_SHOW - 1); offset <= 0; offset++) {
+      const dates = weekDates(offset);
+      const monthName = dates[0].toLocaleDateString(undefined, {
+        month: "short",
+      });
+      const showMonth = monthName !== lastMonth ? monthName : "";
+      lastMonth = monthName;
+
+      const days: HeatmapCell[] = dates.map((d) => {
+        const key = dayKey(d);
+        const future = key > todayKey;
+        const entry = byDate.get(key);
+        const sets = entry?.sets ?? 0;
+        const vol = entry?.vol ?? 0;
+        const sessions = entry?.sessions ?? 0;
+        if (sessions > 0) activeDays++;
+        const level: 0 | 1 | 2 | 3 | 4 =
+          sessions === 0
+            ? 0
+            : sets >= 16 || vol >= 6500
+              ? 4
+              : sets >= 12 || vol >= 4000
+                ? 3
+                : sets >= 6 || vol >= 1500
+                  ? 2
+                  : 1;
+        return {
+          key,
+          label: d.toLocaleDateString(undefined, {
+            weekday: "short",
+            month: "short",
+            day: "numeric",
+          }),
+          sessions,
+          sets,
+          vol,
+          level,
+          future,
+        };
+      });
+      cols.push({ month: showMonth, days });
+    }
+
+    // Weekly consistency streak (consecutive weeks with >= 1 session)
+    let weekStreak = 0;
+    for (let offset = 0; offset >= -52; offset--) {
+      const dates = weekDates(offset);
+      const hit = dates.some((d) => byDate.has(dayKey(d)));
+      if (hit) weekStreak++;
+      else if (offset === 0) continue;
+      else break;
+    }
+
+    return { cols, activeDays, weekStreak };
+  }, [data.sessions]);
+
   const weeks = [-3, -2, -1, 0].map((offset) => {
     const dates = weekDates(offset);
     return {
@@ -29,14 +121,21 @@ export default function Progress({
   const latest = [...data.weights]
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(-1)[0];
-  const best = new Map<string, { weight: number; reps: number }>();
+  const best = new Map<
+    string,
+    { weight: number; reps: number; e1rm: number }
+  >();
   data.sessions.forEach((s) =>
     s.exercises.forEach((e) =>
       e.sets
         .filter((set) => set.done && set.weight > 0)
         .forEach((set) => {
           if (set.weight > (best.get(e.name)?.weight ?? 0))
-            best.set(e.name, { weight: set.weight, reps: set.reps });
+            best.set(e.name, {
+              weight: set.weight,
+              reps: set.reps,
+              e1rm: estimated1RM(set.weight, set.reps),
+            });
         }),
     ),
   );
@@ -61,6 +160,85 @@ export default function Progress({
           unit="kg"
         />
       </div>
+
+      <section className="panel content-panel heatmap-panel">
+        <div className="heatmap-head">
+          <div>
+            <h2>Training consistency</h2>
+            <p className="muted">
+              {heatmap.activeDays} active{" "}
+              {heatmap.activeDays === 1 ? "day" : "days"} in the last{" "}
+              {WEEKS_TO_SHOW} weeks
+              {heatmap.weekStreak > 0
+                ? ` · ${heatmap.weekStreak}-week streak`
+                : ""}
+            </p>
+          </div>
+          <div className="heatmap-legend" aria-hidden="true">
+            <span>Less</span>
+            {[0, 1, 2, 3, 4].map((lv) => (
+              <i key={lv} className={`hm-cell lv-${lv}`} />
+            ))}
+            <span>More</span>
+          </div>
+        </div>
+
+        <div className="heatmap-scroll">
+          <div className="heatmap-wrap">
+            <div className="heatmap-days" aria-hidden="true">
+              <span>Mon</span>
+              <span />
+              <span>Wed</span>
+              <span />
+              <span>Fri</span>
+              <span />
+              <span />
+            </div>
+            <div
+              className="heatmap-grid"
+              role="group"
+              aria-label="16-week training consistency grid"
+            >
+              {heatmap.cols.map((col, ci) => (
+                <div className="heatmap-col" key={ci}>
+                  <span className="heatmap-month" aria-hidden="true">
+                    {col.month}
+                  </span>
+                  {col.days.map((cell) => (
+                    <button
+                      key={cell.key}
+                      type="button"
+                      disabled={cell.future}
+                      className={`hm-cell lv-${cell.level} ${selectedCell?.key === cell.key ? "selected" : ""}`}
+                      aria-label={`${cell.label}: ${cell.sessions ? `${cell.sessions} workout, ${cell.sets} sets, ${cell.vol.toLocaleString()} kg` : "Rest day"}`}
+                      onClick={() => setSelectedCell(cell)}
+                      onMouseEnter={() => setSelectedCell(cell)}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="heatmap-detail" role="status">
+          {selectedCell ? (
+            <>
+              <strong>{selectedCell.label}</strong>
+              <span>
+                {selectedCell.sessions > 0
+                  ? `${selectedCell.sessions} ${selectedCell.sessions === 1 ? "session" : "sessions"} · ${selectedCell.sets} sets · ${selectedCell.vol.toLocaleString()} kg`
+                  : "Rest day — recovery builds strength"}
+              </span>
+            </>
+          ) : (
+            <span>
+              Tap or hover any square to inspect that day’s training load.
+            </span>
+          )}
+        </div>
+      </section>
+
       <div className="two-columns">
         <section className="panel content-panel">
           <SectionTitle title="Training volume" />
@@ -85,7 +263,7 @@ export default function Progress({
                     <i
                       className={i === 3 ? "current" : ""}
                       style={{
-                        height: `${week.value ? Math.max(4, (week.value / max) * 100) : 1}%`,
+                        height: `${week.value ? Math.max(5, (week.value / max) * 100) : 2}%`,
                       }}
                     />
                   </div>
@@ -97,7 +275,9 @@ export default function Progress({
         </section>
         <section className="panel content-panel">
           <SectionTitle title="Personal bests" />
-          <p className="muted">Your heaviest logged set for each exercise.</p>
+          <p className="muted">
+            Heaviest logged set and estimated 1RM per lift.
+          </p>
           {best.size === 0 ? (
             <Empty title="Your first best is ahead">
               Log a weighted set to start your record book.
@@ -107,9 +287,16 @@ export default function Progress({
               {[...best.entries()].map(([name, record]) => (
                 <div key={name}>
                   <span className="list-icon gold">
-                    <Trophy size={18} />
+                    <IconCrown size={18} />
                   </span>
-                  <span className="grow">{name}</span>
+                  <span className="grow">
+                    <strong>{name}</strong>
+                    {record.e1rm > 0 && (
+                      <small className="pr-e1rm">
+                        Est. 1RM · {record.e1rm} kg
+                      </small>
+                    )}
+                  </span>
                   <strong>
                     {record.weight} <small>kg × {record.reps}</small>
                   </strong>

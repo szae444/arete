@@ -96,46 +96,259 @@ export function readStore(): { data: Store; error: string } {
     };
   }
 }
+
+export type ExerciseTemplate = readonly [
+  name: string,
+  muscle: string,
+  weight: number,
+  reps: number,
+  restSeconds: number,
+  rir: string,
+  cue: string,
+];
+
 export const routines = [
   {
     name: "Upper body",
-    focus: "Chest, back & shoulders",
-    minutes: 45,
+    focus: "Horizontal push, pull & shoulders · 1–2 RIR",
+    minutes: 50,
     color: "blue",
     exercises: [
-      ["Bench press", "Chest", 40, 10],
-      ["Bent-over row", "Back", 30, 10],
-      ["Shoulder press", "Shoulders", 12, 10],
-      ["Lat pulldown", "Back", 35, 12],
-    ],
+      [
+        "Bench press",
+        "Chest",
+        40,
+        8,
+        90,
+        "2 RIR",
+        "Pause softly on the chest; drive feet and press explosively.",
+      ],
+      [
+        "Bent-over row",
+        "Back",
+        30,
+        10,
+        120,
+        "1–2 RIR",
+        "Hinge 45°, pull elbows toward hips, control the eccentric.",
+      ],
+      [
+        "Shoulder press",
+        "Shoulders",
+        12,
+        8,
+        120,
+        "2 RIR",
+        "Brace ribs down; press overhead without leaning back.",
+      ],
+      [
+        "Lat pulldown",
+        "Back",
+        35,
+        10,
+        90,
+        "1–2 RIR",
+        "Full overhead stretch; pull elbows straight down to ribs.",
+      ],
+      [
+        "Lateral raise",
+        "Shoulders",
+        6,
+        15,
+        60,
+        "1 RIR",
+        "Lead slightly with elbows in the scapular plane; zero swing.",
+      ],
+    ] as readonly ExerciseTemplate[],
   },
   {
     name: "Lower body",
-    focus: "Quads, glutes & hamstrings",
-    minutes: 45,
+    focus: "Quads, hamstrings & posterior chain · 1–2 RIR",
+    minutes: 50,
     color: "green",
     exercises: [
-      ["Goblet squat", "Quads", 16, 12],
-      ["Romanian deadlift", "Hamstrings", 40, 10],
-      ["Reverse lunge", "Glutes", 10, 10],
-      ["Calf raise", "Calves", 20, 15],
-    ],
+      [
+        "Goblet squat",
+        "Quads",
+        16,
+        8,
+        120,
+        "2 RIR",
+        "Control 2–3s descent to full depth; drive knees over toes.",
+      ],
+      [
+        "Romanian deadlift",
+        "Hamstrings",
+        40,
+        10,
+        120,
+        "1–2 RIR",
+        "Push hips back with soft knees; feel deep hamstring stretch.",
+      ],
+      [
+        "Bulgarian split squat",
+        "Glutes",
+        10,
+        10,
+        90,
+        "1–2 RIR",
+        "Slight forward torso lean; load the front leg smoothly.",
+      ],
+      [
+        "Seated leg curl",
+        "Hamstrings",
+        30,
+        12,
+        75,
+        "1 RIR",
+        "Lock thighs under pad; pause 1s at full contraction.",
+      ],
+      [
+        "Calf raise",
+        "Calves",
+        20,
+        15,
+        60,
+        "0–1 RIR",
+        "Pause 2s in the bottom stretch; press cleanly through big toe.",
+      ],
+    ] as readonly ExerciseTemplate[],
   },
   {
     name: "Full body",
-    focus: "A little of everything",
-    minutes: 35,
+    focus: "Athletic compounds & core · 2 RIR",
+    minutes: 40,
     color: "orange",
     exercises: [
-      ["Goblet squat", "Quads", 16, 10],
-      ["Dumbbell floor press", "Chest", 12, 10],
-      ["One-arm row", "Back", 12, 12],
-      ["Glute bridge", "Glutes", 0, 15],
-    ],
+      [
+        "Goblet squat",
+        "Quads",
+        16,
+        10,
+        120,
+        "2 RIR",
+        "Stay upright; breathe into your brace before every rep.",
+      ],
+      [
+        "Dumbbell floor press",
+        "Chest",
+        14,
+        10,
+        90,
+        "2 RIR",
+        "Touch triceps lightly to the floor; reset tension and press.",
+      ],
+      [
+        "One-arm row",
+        "Back",
+        14,
+        12,
+        90,
+        "1–2 RIR",
+        "Keep hips square; stretch the lat at the bottom of each rep.",
+      ],
+      [
+        "Glute bridge",
+        "Glutes",
+        20,
+        15,
+        75,
+        "1 RIR",
+        "Posterior pelvic tilt at top; hold peak squeeze for 1s.",
+      ],
+      [
+        "Dead bug",
+        "Core",
+        0,
+        12,
+        60,
+        "2 RIR",
+        "Keep lower back pressed flat into the floor as limbs extend.",
+      ],
+    ] as readonly ExerciseTemplate[],
+  },
+  {
+    name: "Push & Pull",
+    focus: "Incline, vertical pull & arms · 1–2 RIR",
+    minutes: 45,
+    color: "mono",
+    exercises: [
+      [
+        "Incline dumbbell press",
+        "Chest",
+        14,
+        10,
+        120,
+        "1–2 RIR",
+        "30° bench angle; deep chest stretch at the bottom.",
+      ],
+      [
+        "Lat pulldown",
+        "Back",
+        35,
+        10,
+        120,
+        "1–2 RIR",
+        "Drive elbows down and inward; pause briefly near collarbone.",
+      ],
+      [
+        "Cable row",
+        "Back",
+        35,
+        12,
+        90,
+        "1 RIR",
+        "Allow scapulae to protract forward, then retract cleanly.",
+      ],
+      [
+        "Dumbbell curl",
+        "Biceps",
+        10,
+        12,
+        60,
+        "1 RIR",
+        "Pin elbows by ribs; supinate wrists through the top half.",
+      ],
+      [
+        "Overhead triceps extension",
+        "Triceps",
+        12,
+        12,
+        60,
+        "1 RIR",
+        "Full stretch behind the head; extend smoothly without flaring.",
+      ],
+    ] as readonly ExerciseTemplate[],
   },
 ] as const;
+
+export function exerciseGuide(name: string) {
+  for (const r of routines) {
+    const match = r.exercises.find((e) => e[0] === name);
+    if (match) {
+      return {
+        restSeconds: match[4],
+        rir: match[5],
+        cue: match[6],
+      };
+    }
+  }
+  return {
+    restSeconds: 90,
+    rir: "1–2 RIR",
+    cue: "Control the lowering phase.",
+  };
+}
+
+/** Epley estimated 1-rep max for weighted sets (1–15 reps). */
+export const estimated1RM = (weight: number, reps: number) => {
+  if (weight <= 0 || reps <= 0) return 0;
+  if (reps === 1) return Math.round(weight * 10) / 10;
+  return Math.round(weight * (1 + Math.min(reps, 15) / 30) * 10) / 10;
+};
+
 export function makeSession(index: number, history: Session[]): Session {
-  const routine = routines[index];
+  const routine = routines[index] ?? routines[0];
   return {
     id: uid(),
     name: routine.name,
@@ -189,18 +402,20 @@ export function demoStore(): Store {
   const data = fresh();
   data.demo = true;
   data.name = "Alex";
-  for (let i = 20; i >= 1; i--) {
-    if (i % 7 === 0 || i % 3 === 0) {
+  for (let i = 75; i >= 1; i--) {
+    if (i % 7 === 0 || i % 3 === 0 || i % 11 === 0) {
       const date = new Date();
       date.setDate(date.getDate() - i);
-      const s = makeSession(i % 3, []);
+      const s = makeSession(i % routines.length, []);
       s.date = dayKey(date);
       s.started = date.getTime();
-      s.duration = 2400 + i * 30;
+      s.duration = 2400 + (i % 6) * 180;
       s.exercises.forEach((e) =>
         e.sets.forEach((set) => {
           set.done = true;
-          set.weight += Math.floor((21 - i) / 7) * 2.5;
+          if (set.weight > 0) {
+            set.weight += Math.floor((76 - i) / 21) * 2.5;
+          }
         }),
       );
       data.sessions.push(s);
@@ -229,10 +444,14 @@ export function demoStore(): Store {
     },
   ];
   data.water[dayKey()] = 1250;
-  data.weights = [14, 7, 0].map((ago, i) => {
+  data.weights = [28, 21, 14, 7, 0].map((ago, i) => {
     const d = new Date();
     d.setDate(d.getDate() - ago);
-    return { id: uid(), date: dayKey(d), value: 72.5 - i * 0.2 };
+    return {
+      id: uid(),
+      date: dayKey(d),
+      value: Math.round((73.0 - i * 0.2) * 10) / 10,
+    };
   });
   return data;
 }
