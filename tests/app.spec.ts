@@ -1,10 +1,48 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+test("landing page is accessible, interactive, and launches into app", async ({
+  page,
+}) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 950 });
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", {
+        name: /Excellence, built one set at a time/i,
+      }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const audit = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    expect(
+      audit.violations.map((v) => ({
+        id: v.id,
+        nodes: v.nodes.map((n) => n.target),
+      })),
+    ).toEqual([]);
+    await page.screenshot({
+      path: `docs/arete-landing-${width}.png`,
+      fullPage: true,
+    });
+  }
+  await page.getByRole("tab", { name: "Nutrition" }).click();
+  await page.getByRole("tab", { name: "Progress" }).click();
+  await page.getByRole("button", { name: "Open Arete" }).first().click();
+  await expect(
+    page.getByRole("heading", { name: "Your daily practice." }),
+  ).toBeVisible();
+});
+
 test("workout draft survives reload, completed sets update history", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?view=app");
   await page.getByRole("button", { name: "Start upper body" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Bench press set 1 weight").fill("45");
@@ -39,7 +77,7 @@ test("workout draft survives reload, completed sets update history", async ({
 });
 
 test("food, hydration, profile and backup roundtrip", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?view=app");
   await page.getByRole("button", { name: "Log a meal" }).click();
   await page.getByLabel("Meal name").fill("Test breakfast");
   await page.getByLabel("Calories (kcal)", { exact: true }).fill("450");
@@ -76,7 +114,7 @@ test("food, hydration, profile and backup roundtrip", async ({ page }) => {
 test("demo never overwrites personal records and invalid backup is rejected", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?view=app");
   await page.getByRole("button", { name: "250 ml", exact: true }).click();
   await page.getByRole("button", { name: "Explore a demo" }).click();
   await expect(
@@ -100,7 +138,7 @@ test("production PWA works after a fully offline reload", async ({
   page,
   context,
 }) => {
-  await page.goto("/");
+  await page.goto("/?view=app");
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await expect
@@ -128,7 +166,7 @@ for (const width of [320, 390, 768, 1440])
     page,
   }) => {
     await page.setViewportSize({ width, height: 950 });
-    await page.goto("/");
+    await page.goto("/?view=app");
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     for (const name of [
@@ -176,7 +214,7 @@ for (const width of [320, 390, 768, 1440])
 test("weight entries, keyboard dialog focus and accessible workout", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?view=app");
   await page
     .getByRole("navigation", { name: "Main navigation", exact: true })
     .getByRole("button", { name: "Progress" })

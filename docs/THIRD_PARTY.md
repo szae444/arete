@@ -1,11 +1,13 @@
 # Tools, skills and asset provenance
 
-## Installed design skill
+## Installed design skills
 
 - **frontend-design**, Anthropic skills repository: https://github.com/anthropics/skills/tree/main/skills/frontend-design
-- Installed at `.agents/skills/frontend-design/SKILL.md`, with the upstream `LICENSE.txt` (Apache-2.0).
-- Remote main commit recorded during setup: `719bc4d770751e89b8937629f83a2f87bcdef070`.
-- Applied its plan/review/build/critique process. The project-specific brief and Apple HIG take priority. No unrelated skills or third-party executable setup scripts were installed.
+  - Installed at `.agents/skills/frontend-design/SKILL.md`, with the upstream `LICENSE.txt` (Apache-2.0).
+  - Remote main commit recorded during setup: `719bc4d770751e89b8937629f83a2f87bcdef070`.
+- **apple-liquid-glass**, xenitV1 Liquid Glass skill repository: https://github.com/xenitV1/liquid-glass-skill
+  - Installed at `.agents/skills/liquid-glass/SKILL.md`, with `LICENSE` (MIT), `references/`, and `assets/`.
+  - Applied its two-layer content/chrome model, specular rim lighting, scroll edge effect, sidebar background extension, and reduced-transparency / `@supports` fallbacks.
 
 ## Selected upstream projects
 

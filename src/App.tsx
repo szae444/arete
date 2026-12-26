@@ -43,6 +43,7 @@ import type { Meal, Session, Store } from "./data";
 import Workout from "./Workout";
 import Settings from "./Settings";
 import Progress from "./Progress";
+import Landing from "./Landing";
 
 type Tab = "Today" | "Training" | "Nutrition" | "Progress" | "Settings";
 type InstallEvent = Event & {
@@ -64,6 +65,22 @@ const fmtDate = (key: string) =>
   });
 export default function App() {
   const [initial] = useState(readStore);
+  const [view, setView] = useState<"landing" | "app">(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("view") === "landing") return "landing";
+      if (
+        params.get("view") === "app" ||
+        localStorage.getItem("arete.entered") === "1" ||
+        localStorage.getItem(STORAGE_KEY) !== null
+      ) {
+        return "app";
+      }
+    } catch {
+      return "app";
+    }
+    return "landing";
+  });
   const [data, setData] = useState<Store>(initial.data);
   const [storageError, setStorageError] = useState(initial.error);
   const blocked = useRef(!!initial.error);
@@ -84,7 +101,7 @@ export default function App() {
     updateServiceWorker,
   } = useRegisterSW();
   useEffect(() => {
-    if (data.demo || blocked.current) return;
+    if (view !== "app" || data.demo || blocked.current) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       setStorageError("");
@@ -93,7 +110,7 @@ export default function App() {
         "Changes could not be saved on this device. Export a backup from Settings before closing Arete.",
       );
     }
-  }, [data]);
+  }, [data, view]);
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
     const install = (e: Event) => {
@@ -144,7 +161,15 @@ export default function App() {
         [date]: Math.min(10000, Math.max(0, water + amount)),
       },
     });
+  const enterApp = () => {
+    try {
+      localStorage.setItem("arete.entered", "1");
+    } catch {}
+    setView("app");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
   const openDemo = () => {
+    enterApp();
     if (!data.demo) {
       setData(demoStore());
       navigate("Today");
@@ -326,12 +351,20 @@ export default function App() {
       </section>
     );
   }
+  if (view === "landing") {
+    return <Landing onEnterApp={enterApp} onOpenDemo={openDemo} />;
+  }
   return (
     <div className="app">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
       <aside className="sidebar">
+        <div
+          className="sidebar-extend"
+          aria-hidden="true"
+          style={{ backgroundImage: `url(${asset("hero-training.jpg")})` }}
+        />
         <button
           className="brand"
           onClick={() => navigate("Today")}
@@ -378,6 +411,16 @@ export default function App() {
           >
             <SettingsIcon size={19} />
             Settings
+          </button>
+          <button
+            className="sidebar-action"
+            onClick={() => {
+              setView("landing");
+              window.scrollTo({ top: 0, behavior: "instant" });
+            }}
+          >
+            <ArrowRight size={19} />
+            Overview
           </button>
           <button className="sidebar-action" onClick={() => setModal("about")}>
             <CircleHelp size={19} />
