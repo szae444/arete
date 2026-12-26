@@ -17,6 +17,7 @@
     "@fontsource-variable/geist": "^6.0.0",
     "@fontsource-variable/instrument-sans": "^6.0.0",
     "@mlc-ai/web-llm": "^0.2.89",
+    "js-rich-body-highlighter": "^0.1.1",
     "lucide-react": "^0.468.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

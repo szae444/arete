@@ -232,6 +232,12 @@ for (const width of [320, 390, 768, 1440])
           nodes: v.nodes.map((n) => n.target),
         })),
       ).toEqual([]);
+      if (width === 1440 && name === "Training") {
+        await page.screenshot({
+          path: "docs/arete-training-1440.png",
+          fullPage: true,
+        });
+      }
     }
     if (width === 390 || width === 1440) {
       await page

@@ -29,6 +29,8 @@ Installed as official npm releases with a lockfile, rather than duplicating enti
 | axe-core / Playwright | Automated accessibility checks | https://github.com/dequelabs/axe-core |
 | sharp | Rasterize original install icons | https://github.com/lovell/sharp |
 | Prettier | Consistent source formatting | https://github.com/prettier/prettier |
+| js-rich-body-highlighter | Detailed 3D-shaded anatomical human muscle map (MIT) | https://github.com/crmapache/js-rich-body-highlighter |
+| @mlc-ai/web-llm | Optional on-device WebGPU Local LLM runtime | https://github.com/mlc-ai/web-llm |
 
 Exact installed versions and declared licenses are in `DEPENDENCIES.json`; the complete dependency graph is fixed in `package-lock.json`. Licenses are included with installed packages. The Workbox build dependency uses an explicit `glob` override to 15.x to avoid the known advisories in the older transitive version. The production precache build and offline test were rerun after that change. sharp was updated to 0.35.6. Audit results are point-in-time, not a permanent security guarantee.
 

@@ -926,8 +926,9 @@ export default function App() {
                 <div className="target-explorer-info">
                   <SectionTitle title="3D muscle focus & form blueprint" />
                   <p className="muted">
-                    Select a routine or lift to illuminate target plates on the
-                    articulated automaton and inspect proper Setup → Peak form.
+                    Select a routine or lift to illuminate targeted muscle
+                    groups on the anatomical model and inspect Setup → Peak
+                    form.
                   </p>
                   <div
                     className="explorer-tabs"

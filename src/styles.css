@@ -3218,28 +3218,53 @@ dialog.modal::backdrop {
   flex-direction: column;
   align-items: center;
   width: 100%;
+  perspective: 900px;
 }
 
-.body3d-canvas {
-  width: 100%;
-  max-width: 320px;
+.anatomy-stage {
+  padding: 6px 0 4px;
+  background: radial-gradient(
+    ellipse 62% 52% at 50% 44%,
+    rgba(255, 255, 255, 0.08),
+    transparent 72%
+  );
+  border-radius: 12px;
+}
+
+.anatomy-figure {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: transform 220ms var(--ease);
+  transform-style: preserve-3d;
+  filter: grayscale(100%) contrast(1.12);
+}
+
+.anatomy-figure svg {
+  display: block;
+  max-width: 100%;
   height: auto;
-  cursor: grab;
-  touch-action: pan-y;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.75));
 }
 
-.body3d-canvas:active {
-  cursor: grabbing;
+.anatomy-readout {
+  margin-top: 8px;
+  min-height: 20px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  text-align: center;
 }
 
-.body3d.compact .body3d-canvas {
-  max-width: 200px;
+.anatomy-readout strong {
+  color: var(--ink);
+  font-weight: 600;
 }
 
-.body3d-hint {
-  font-size: 0.72rem;
-  color: var(--subtle);
-  margin-top: -6px;
+.body3d-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--hairline);
+  margin: 0 2px;
 }
 
 .body3d-controls {

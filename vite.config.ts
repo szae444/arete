@@ -36,7 +36,7 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
-          globPatterns: ["**/*.{js,css,html,svg,png,jpg,woff2}"],
+          globPatterns: ["**/*.{js,css,html,svg,png,jpg,webp,woff2}"],
           globIgnores: ["**/webllm-*.js"],
           navigateFallback: `${base}index.html`,
         },
