@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" fill="none">
+  <defs>
+    <radialGradient id="u-glow" cx="74%" cy="34%" r="58%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#0b0b0b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="u-metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#484848"/>
+      <stop offset="45%" stop-color="#1c1c1c"/>
+      <stop offset="100%" stop-color="#0c0c0c"/>
+    </linearGradient>
+    <linearGradient id="u-rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.28"/>
+    </linearGradient>
+    <linearGradient id="u-bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d4d4d4"/>
+      <stop offset="50%" stop-color="#4a4a4a"/>
+      <stop offset="100%" stop-color="#171717"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="#0b0b0b"/>
+  <rect width="800" height="420" fill="url(#u-glow)"/>
+  <!-- Architectural grid floor -->
+  <path d="M0 326h800M0 364h800M0 402h800" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1"/>
+  <!-- Sculpted Dumbbell / Barbell Composition -->
+  <g transform="translate(360, 110) rotate(-14)">
+    <rect x="60" y="96" width="290" height="22" rx="11" fill="url(#u-bar)" stroke="#ffffff" stroke-opacity="0.24"/>
+    <!-- Left plates -->
+    <rect x="34" y="34" width="38" height="146" rx="12" fill="url(#u-metal)" stroke="url(#u-rim)" stroke-width="1.5"/>
+    <rect x="76" y="48" width="28" height="118" rx="9" fill="url(#u-metal)" stroke="url(#u-rim)" stroke-width="1.2"/>
+    <!-- Right plates -->
+    <rect x="306" y="48" width="28" height="118" rx="9" fill="url(#u-metal)" stroke="url(#u-rim)" stroke-width="1.2"/>
+    <rect x="338" y="34" width="38" height="146" rx="12" fill="url(#u-metal)" stroke="url(#u-rim)" stroke-width="1.5"/>
+    <!-- Knurling lines -->
+    <path d="M145 97v20M155 97v20M165 97v20M175 97v20M235 97v20M245 97v20M255 97v20M265 97v20" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+  </g>
+</svg>

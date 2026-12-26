@@ -8,6 +8,9 @@
 - **apple-liquid-glass**, xenitV1 Liquid Glass skill repository: https://github.com/xenitV1/liquid-glass-skill
   - Installed at `.agents/skills/liquid-glass/SKILL.md`, with `LICENSE` (MIT), `references/`, and `assets/`.
   - Applied its two-layer content/chrome model, specular rim lighting, scroll edge effect, sidebar background extension, and reduced-transparency / `@supports` fallbacks.
+- **impeccable**, Paul Bakaus's high-craft frontend design skill: https://github.com/pbakaus/impeccable
+  - Installed at `.agents/skills/impeccable/SKILL.md`, with `LICENSE` (Apache-2.0).
+  - Applied its anti-generic layout discipline, visual hierarchy, and intuitive flow principles.
 
 ## Selected upstream projects
 

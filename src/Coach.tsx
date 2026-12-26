@@ -106,7 +106,13 @@ export default function Coach({ data }: { data: Store }) {
 
   return (
     <div className="coach-layout">
-      <section className="panel coach-model-card">
+      <section className="panel coach-model-card coach-hero-card">
+        <img
+          className="coach-hero-art"
+          src={`${import.meta.env.BASE_URL}art-coach.svg`}
+          alt=""
+          aria-hidden="true"
+        />
         <div className="coach-model-head">
           <span className="list-icon">
             <Cpu size={20} />

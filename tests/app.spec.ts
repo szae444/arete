@@ -58,6 +58,15 @@ test("landing page is accessible, interactive, and launches into app", async ({
   await expect(
     page.getByRole("heading", { name: "Your daily practice, Seb." }),
   ).toBeVisible();
+  // Refreshing inside the app must NEVER bounce back to the landing page
+  await page
+    .getByRole("navigation", { name: "Main navigation", exact: true })
+    .getByRole("button", { name: "Progress" })
+    .click();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Small steps. Real progress." }),
+  ).toBeVisible();
 });
 
 test("workout draft survives reload, completed sets update history", async ({
@@ -93,6 +102,13 @@ test("workout draft survives reload, completed sets update history", async ({
     .click();
   await expect(page.getByText("45 kg × 8")).toBeVisible();
   await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Small steps. Real progress." }),
+  ).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "Main navigation", exact: true })
+    .getByRole("button", { name: "Today", exact: true })
+    .click();
   await page.getByRole("button", { name: "Start upper body" }).click();
   await expect(page.getByLabel("Bench press set 1 weight")).toHaveValue("45");
 });

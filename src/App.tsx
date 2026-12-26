@@ -67,6 +67,57 @@ const nav = [
   { name: "Progress", icon: IconProgress },
   { name: "Coach", icon: IconCoach },
 ] as const;
+const ROUTINE_ART = [
+  "art-upper.svg",
+  "art-lower.svg",
+  "hero-training.jpg",
+  "training-banner.jpg",
+] as const;
+
+const QUICK_MEALS = [
+  {
+    name: "Oats, banana & Greek yogurt",
+    type: "Breakfast" as const,
+    calories: 420,
+    protein: 30,
+    carbs: 58,
+    fat: 8,
+  },
+  {
+    name: "Chicken, rice & greens",
+    type: "Lunch" as const,
+    calories: 610,
+    protein: 48,
+    carbs: 72,
+    fat: 14,
+  },
+  {
+    name: "Whey protein shake",
+    type: "Snack" as const,
+    calories: 160,
+    protein: 30,
+    carbs: 5,
+    fat: 2,
+  },
+  {
+    name: "Eggs & sourdough toast",
+    type: "Breakfast" as const,
+    calories: 460,
+    protein: 28,
+    carbs: 42,
+    fat: 19,
+  },
+] as const;
+
+const TAB_HASHES: Record<string, Tab> = {
+  "#today": "Today",
+  "#training": "Training",
+  "#nutrition": "Nutrition",
+  "#progress": "Progress",
+  "#coach": "Coach",
+  "#settings": "Settings",
+};
+
 const fmtDate = (key: string) =>
   new Date(key + "T12:00:00").toLocaleDateString(undefined, {
     weekday: "long",
@@ -79,9 +130,19 @@ export default function App() {
     try {
       const params = new URLSearchParams(window.location.search);
       const explicit = params.get("view");
-      if (explicit === "app" || explicit === "onboarding") return explicit;
-      if (explicit === "landing") return "landing";
-      if (initial.error) return "app";
+      const hash = window.location.hash.toLowerCase();
+      if (explicit === "landing" || hash === "#landing") return "landing";
+      if (explicit === "onboarding" || hash === "#onboarding")
+        return "onboarding";
+      if (
+        explicit === "app" ||
+        hash in TAB_HASHES ||
+        initial.error ||
+        localStorage.getItem("arete.onboarded") === "1" ||
+        localStorage.getItem("arete.entered") === "1"
+      ) {
+        return "app";
+      }
     } catch {
       return "landing";
     }
@@ -90,7 +151,11 @@ export default function App() {
   const [data, setData] = useState<Store>(initial.data);
   const [storageError, setStorageError] = useState(initial.error);
   const blocked = useRef(!!initial.error);
-  const [tab, setTab] = useState<Tab>("Today");
+  const [tab, setTab] = useState<Tab>(() => {
+    const hash = window.location.hash.toLowerCase();
+    return TAB_HASHES[hash] ?? "Today";
+  });
+  const [selectedRoutine, setSelectedRoutine] = useState(0);
   const [modal, setModal] = useState<
     "meal" | "weight" | "install" | "about" | null
   >(null);
@@ -153,11 +218,33 @@ export default function App() {
   const weekVolume = weekSessions.reduce((sum, s) => sum + volume(s), 0);
   const navigate = (next: Tab) => {
     setTab(next);
+    try {
+      window.history.replaceState(null, "", `#${next.toLowerCase()}`);
+    } catch {}
     window.scrollTo({ top: 0, behavior: "instant" });
   };
   const start = (i: number) => {
     if (!data.draft) setData({ ...data, draft: makeSession(i, data.sessions) });
     setWorkoutOpen(true);
+  };
+  const quickLogMeal = (preset: (typeof QUICK_MEALS)[number]) => {
+    setData({
+      ...data,
+      meals: [
+        ...data.meals,
+        {
+          id: uid(),
+          date,
+          name: preset.name,
+          type: preset.type,
+          calories: preset.calories,
+          protein: preset.protein,
+          carbs: preset.carbs,
+          fat: preset.fat,
+        },
+      ],
+    });
+    setNotice(`Logged ${preset.name}.`);
   };
   const changeWater = (amount: number) =>
     setData({
@@ -172,12 +259,25 @@ export default function App() {
     try {
       onboarded = localStorage.getItem("arete.onboarded") === "1";
     } catch {}
-    setView(onboarded ? "app" : "onboarding");
+    if (onboarded) {
+      try {
+        localStorage.setItem("arete.entered", "1");
+        window.history.replaceState(null, "", "#today");
+      } catch {}
+      setView("app");
+    } else {
+      try {
+        window.history.replaceState(null, "", "#onboarding");
+      } catch {}
+      setView("onboarding");
+    }
     window.scrollTo({ top: 0, behavior: "instant" });
   };
   const completeOnboarding = (result: OnboardingResult) => {
     try {
       localStorage.setItem("arete.onboarded", "1");
+      localStorage.setItem("arete.entered", "1");
+      window.history.replaceState(null, "", "#today");
     } catch {}
     setData((prev) => ({
       ...prev,
@@ -202,6 +302,10 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "instant" });
   };
   const openDemo = () => {
+    try {
+      localStorage.setItem("arete.entered", "1");
+      window.history.replaceState(null, "", "#today");
+    } catch {}
     if (!data.demo) {
       setData(demoStore());
       setView("app");
@@ -397,6 +501,9 @@ export default function App() {
         initialName={data.name}
         initialGoals={data.goals}
         onBackToLanding={() => {
+          try {
+            window.history.replaceState(null, "", "#landing");
+          } catch {}
           setView("landing");
           window.scrollTo({ top: 0, behavior: "instant" });
         }}
@@ -466,6 +573,9 @@ export default function App() {
           <button
             className="sidebar-action"
             onClick={() => {
+              try {
+                window.history.replaceState(null, "", "#landing");
+              } catch {}
               setView("landing");
               window.scrollTo({ top: 0, behavior: "instant" });
             }}
@@ -585,17 +695,43 @@ export default function App() {
                       <p>
                         {data.draft
                           ? "Pick up right where you left off. Your sets are saved."
-                          : "A stronger you starts with one good session."}
+                          : routines[selectedRoutine].focus}
                       </p>
+                      {!data.draft && (
+                        <div
+                          className="hero-routine-pills"
+                          role="group"
+                          aria-label="Choose session routine"
+                        >
+                          {routines.map((r, idx) => (
+                            <button
+                              key={r.name}
+                              type="button"
+                              aria-pressed={selectedRoutine === idx}
+                              className={`hero-pill ${selectedRoutine === idx ? "active" : ""}`}
+                              onClick={() => setSelectedRoutine(idx)}
+                            >
+                              {r.name}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                       <div className="hero-meta">
                         <span>
                           <Clock size={15} />
-                          About 45 min
+                          About {routines[selectedRoutine].minutes} min
                         </span>
-                        <span>4 exercises</span>
+                        <span>
+                          {routines[selectedRoutine].exercises.length} exercises
+                        </span>
                       </div>
-                      <button className="primary" onClick={() => start(0)}>
-                        {data.draft ? "Resume workout" : "Start upper body"}
+                      <button
+                        className="primary"
+                        onClick={() => start(selectedRoutine)}
+                      >
+                        {data.draft
+                          ? "Resume workout"
+                          : `Start ${routines[selectedRoutine].name.toLowerCase()}`}
                         <ArrowRight size={18} />
                       </button>
                     </div>
@@ -770,27 +906,36 @@ export default function App() {
                     className={`panel routine-card ${routine.color}`}
                     key={routine.name}
                   >
-                    <span className="routine-icon">
-                      <IconBarbell size={26} />
-                    </span>
-                    <h2>{routine.name}</h2>
-                    <p>{routine.focus}</p>
-                    <span className="routine-meta">
-                      {routine.minutes} min · {routine.exercises.length}{" "}
-                      exercises · {routine.exercises.length * 3} sets
-                    </span>
-                    <ul>
-                      {routine.exercises.map(([name]) => (
-                        <li key={name}>{name}</li>
-                      ))}
-                    </ul>
-                    <button
-                      className="secondary full-width"
-                      onClick={() => start(i)}
-                    >
-                      <Play size={16} />
-                      {data.draft ? "Resume active workout" : "Start routine"}
-                    </button>
+                    <div className="routine-visual">
+                      <img
+                        src={asset(ROUTINE_ART[i % ROUTINE_ART.length])}
+                        alt=""
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <div className="routine-body">
+                      <span className="routine-icon">
+                        <IconBarbell size={24} />
+                      </span>
+                      <h2>{routine.name}</h2>
+                      <p>{routine.focus}</p>
+                      <span className="routine-meta">
+                        {routine.minutes} min · {routine.exercises.length}{" "}
+                        exercises · {routine.exercises.length * 3} sets
+                      </span>
+                      <ul>
+                        {routine.exercises.map(([name]) => (
+                          <li key={name}>{name}</li>
+                        ))}
+                      </ul>
+                      <button
+                        className="secondary full-width"
+                        onClick={() => start(i)}
+                      >
+                        <Play size={16} />
+                        {data.draft ? "Resume active workout" : "Start routine"}
+                      </button>
+                    </div>
                   </section>
                 ))}
               </div>
@@ -802,6 +947,32 @@ export default function App() {
           )}
           {tab === "Nutrition" && (
             <>
+              <section className="nutrition-banner">
+                <img
+                  src={asset("art-nutrition.svg")}
+                  alt="Minimalist monochrome stoneware bowl and liquid glass carafe"
+                />
+                <div className="nutrition-banner-copy">
+                  <h2>Fuel with clarity.</h2>
+                  <p>
+                    Tap a quick staple below or enter exact packaging macros.
+                  </p>
+                  <div className="quick-meal-chips">
+                    {QUICK_MEALS.map((preset) => (
+                      <button
+                        key={preset.name}
+                        type="button"
+                        className="quick-meal-chip"
+                        onClick={() => quickLogMeal(preset)}
+                      >
+                        <Plus size={14} />
+                        <span>{preset.name}</span>
+                        <small>{preset.calories} kcal</small>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </section>
               <div className="diary-toolbar">
                 <div className="date-picker">
                   <button

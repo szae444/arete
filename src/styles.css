@@ -1368,12 +1368,44 @@ main {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding: 24px;
+  padding: 0;
   counter-increment: routine;
   transition:
     border-color 180ms var(--ease),
     transform 180ms var(--ease),
     box-shadow 180ms var(--ease);
+}
+
+.routine-visual {
+  position: relative;
+  height: 124px;
+  overflow: hidden;
+  border-bottom: 0.5px solid var(--hairline);
+  background: #0a0a0a;
+}
+
+.routine-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  opacity: 0.9;
+  transition: transform 320ms var(--ease);
+}
+
+.routine-card:hover .routine-visual img {
+  transform: scale(1.04);
+}
+
+.routine-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 20px 24px 24px;
+}
+
+.routine-body > .secondary {
+  margin-top: 16px;
 }
 
 .routine-card::before {
@@ -2922,6 +2954,182 @@ dialog.modal::backdrop {
   height: 44px;
   padding: 0;
   border-radius: 999px;
+}
+
+/* Hero Quick-Start Routine Pills */
+.hero-routine-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.hero-pill {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.06);
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  transition:
+    background-color 140ms var(--ease),
+    color 140ms var(--ease),
+    border-color 140ms var(--ease);
+}
+
+.hero-pill:hover {
+  color: var(--ink);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.hero-pill.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+/* Nutrition Editorial Still-Life Banner & 1-Tap Quick Meals */
+.nutrition-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 0.5px solid var(--hairline);
+  background: #0b0b0b;
+  min-height: 196px;
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+}
+
+.nutrition-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #0b0b0b 0%,
+    rgba(11, 11, 11, 0.94) 50%,
+    rgba(11, 11, 11, 0.3) 82%,
+    rgba(11, 11, 11, 0.08) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.nutrition-banner img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  z-index: 0;
+}
+
+.nutrition-banner-copy {
+  position: relative;
+  z-index: 2;
+  padding: 24px 28px;
+  max-width: 74%;
+}
+
+.nutrition-banner-copy h2 {
+  font-size: 1.35rem;
+  margin-bottom: 6px;
+}
+
+.nutrition-banner-copy p {
+  font-size: 0.86rem;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.quick-meal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quick-meal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(20, 20, 22, 0.82);
+  border: 0.5px solid rgba(255, 255, 255, 0.18);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 500;
+  transition:
+    background-color 140ms var(--ease),
+    border-color 140ms var(--ease);
+}
+
+.quick-meal-chip small {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.quick-meal-chip:hover {
+  background: var(--surface-3);
+  border-color: var(--accent);
+}
+
+/* Coach Prism Studio Header */
+.coach-hero-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 120px;
+}
+
+.coach-hero-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #111111 0%,
+    rgba(17, 17, 17, 0.92) 56%,
+    rgba(17, 17, 17, 0.28) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.coach-hero-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  z-index: 0;
+  opacity: 0.85;
+}
+
+.coach-hero-card > *:not(.coach-hero-art) {
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 650px) {
+  .nutrition-banner-copy {
+    max-width: 100%;
+    padding: 20px;
+  }
+  .nutrition-banner::after {
+    background: linear-gradient(
+      180deg,
+      rgba(11, 11, 11, 0.86) 0%,
+      rgba(11, 11, 11, 0.94) 100%
+    );
+  }
 }
 
 @supports not (backdrop-filter: blur(1px)) {
