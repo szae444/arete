@@ -3132,6 +3132,267 @@ dialog.modal::backdrop {
   }
 }
 
+/* 3D Sculpted Automaton & Non-Human Form Guides */
+.target-explorer {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  margin-bottom: 28px;
+}
+
+.target-explorer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.target-explorer-info .section-title {
+  margin-bottom: 0;
+}
+
+.explorer-tabs,
+.explorer-lifts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.explorer-lift-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 0.5px solid var(--hairline);
+  color: var(--muted);
+  font-size: 0.8rem;
+  transition:
+    border-color 140ms var(--ease),
+    background-color 140ms var(--ease),
+    color 140ms var(--ease);
+}
+
+.explorer-lift-chip strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.explorer-lift-chip span {
+  font-size: 0.72rem;
+  color: var(--subtle);
+}
+
+.explorer-lift-chip:hover {
+  border-color: var(--border-strong);
+}
+
+.explorer-lift-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.explorer-lift-chip.active strong,
+.explorer-lift-chip.active span {
+  color: var(--accent-ink);
+}
+
+.body3d {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: #0a0a0a;
+  border: 0.5px solid var(--hairline);
+}
+
+.body3d-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.body3d-canvas {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.body3d-canvas:active {
+  cursor: grabbing;
+}
+
+.body3d.compact .body3d-canvas {
+  max-width: 200px;
+}
+
+.body3d-hint {
+  font-size: 0.72rem;
+  color: var(--subtle);
+  margin-top: -6px;
+}
+
+.body3d-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(24, 24, 26, 0.85);
+  border: 0.5px solid var(--hairline);
+}
+
+.body3d-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.body3d-btn:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.body3d-btn.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.form-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-guide-phases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.form-phase {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: #0c0c0c;
+  border: 0.5px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-phase svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+  background: #080808;
+}
+
+.form-phase figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.form-phase figcaption strong {
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+
+.form-phase figcaption span {
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.form-keycheck {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 0.5px solid var(--hairline);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.form-keycheck strong {
+  color: var(--ink);
+}
+
+.exercise-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 0.5px solid var(--border-strong);
+}
+
+.form-toggle-btn:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+.form-toggle-btn.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.workout-guide-drawer {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 14px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-md);
+  background: #0b0b0b;
+  border: 0.5px solid var(--hairline);
+}
+
+@media (max-width: 900px) {
+  .target-explorer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .form-guide-phases,
+  .workout-guide-drawer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @supports not (backdrop-filter: blur(1px)) {
   .sidebar,
   .topbar,

@@ -44,6 +44,8 @@ import Landing from "./Landing";
 import Onboarding from "./Onboarding";
 import type { OnboardingResult } from "./Onboarding";
 import Coach from "./Coach";
+import Body3D from "./Body3D";
+import FormGuide from "./FormGuides";
 import {
   IconBarbell,
   IconCoach,
@@ -156,6 +158,8 @@ export default function App() {
     return TAB_HASHES[hash] ?? "Today";
   });
   const [selectedRoutine, setSelectedRoutine] = useState(0);
+  const [previewRoutine, setPreviewRoutine] = useState(0);
+  const [previewExercise, setPreviewExercise] = useState<number | null>(null);
   const [modal, setModal] = useState<
     "meal" | "weight" | "install" | "about" | null
   >(null);
@@ -897,6 +901,81 @@ export default function App() {
                     Choose a routine, find your rhythm, and log as you go. Your
                     last weights will be here next time.
                   </p>
+                </div>
+              </section>
+              <section className="panel target-explorer">
+                <div className="target-explorer-visual">
+                  <Body3D
+                    muscles={
+                      previewExercise !== null
+                        ? [
+                            routines[previewRoutine].exercises[
+                              previewExercise
+                            ][1],
+                          ]
+                        : Array.from(
+                            new Set(
+                              routines[previewRoutine].exercises.map(
+                                (e) => e[1],
+                              ),
+                            ),
+                          )
+                    }
+                  />
+                </div>
+                <div className="target-explorer-info">
+                  <SectionTitle title="3D muscle focus & form blueprint" />
+                  <p className="muted">
+                    Select a routine or lift to illuminate target plates on the
+                    articulated automaton and inspect proper Setup → Peak form.
+                  </p>
+                  <div
+                    className="explorer-tabs"
+                    role="group"
+                    aria-label="Inspect routine muscles"
+                  >
+                    {routines.map((r, idx) => (
+                      <button
+                        key={r.name}
+                        type="button"
+                        aria-pressed={previewRoutine === idx}
+                        className={`hero-pill ${previewRoutine === idx ? "active" : ""}`}
+                        onClick={() => {
+                          setPreviewRoutine(idx);
+                          setPreviewExercise(null);
+                        }}
+                      >
+                        {r.name}
+                      </button>
+                    ))}
+                  </div>
+                  <div
+                    className="explorer-lifts"
+                    role="group"
+                    aria-label="Inspect exercise form"
+                  >
+                    {routines[previewRoutine].exercises.map((ex, ei) => (
+                      <button
+                        key={ex[0]}
+                        type="button"
+                        aria-pressed={previewExercise === ei}
+                        className={`explorer-lift-chip ${previewExercise === ei ? "active" : ""}`}
+                        onClick={() =>
+                          setPreviewExercise(previewExercise === ei ? null : ei)
+                        }
+                      >
+                        <strong>{ex[0]}</strong>
+                        <span>{ex[1]}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <FormGuide
+                    exerciseName={
+                      routines[previewRoutine].exercises[
+                        previewExercise ?? 0
+                      ][0]
+                    }
+                  />
                 </div>
               </section>
               <SectionTitle title="Your routines" />

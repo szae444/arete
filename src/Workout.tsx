@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
-import { Check, Plus, Timer, Pause, Play, SkipForward } from "lucide-react";
+import {
+  Check,
+  Plus,
+  Timer,
+  Pause,
+  Play,
+  SkipForward,
+  Eye,
+} from "lucide-react";
 import { Modal } from "./components";
+import Body3D from "./Body3D";
+import FormGuide from "./FormGuides";
 import { estimated1RM, exerciseGuide, setCount, volume } from "./data";
 import type { Session } from "./data";
 
@@ -26,6 +36,7 @@ export default function Workout({
   const [restEnd, setRestEnd] = useState<number | null>(null);
   const [paused, setPaused] = useState<number | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const [openGuide, setOpenGuide] = useState<string | null>(null);
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
@@ -171,7 +182,22 @@ export default function Workout({
                 <div className="grow">
                   <div className="exercise-head-row">
                     <h3>{exercise.name}</h3>
-                    <span className="exercise-rir">{guide.rir}</span>
+                    <div className="exercise-head-actions">
+                      <span className="exercise-rir">{guide.rir}</span>
+                      <button
+                        type="button"
+                        className={`form-toggle-btn ${openGuide === exercise.id ? "active" : ""}`}
+                        aria-expanded={openGuide === exercise.id}
+                        onClick={() =>
+                          setOpenGuide(
+                            openGuide === exercise.id ? null : exercise.id,
+                          )
+                        }
+                      >
+                        <Eye size={14} />
+                        Form & 3D
+                      </button>
+                    </div>
                   </div>
                   <p>
                     {exercise.muscle}
@@ -183,6 +209,18 @@ export default function Workout({
                   <p className="exercise-cue">{guide.cue}</p>
                 </div>
               </div>
+              {openGuide === exercise.id && (
+                <div className="workout-guide-drawer">
+                  <Body3D
+                    compact
+                    muscles={[exercise.muscle]}
+                    label={`3D automaton targeting ${exercise.muscle} for ${exercise.name}`}
+                  />
+                  <div className="grow">
+                    <FormGuide exerciseName={exercise.name} />
+                  </div>
+                </div>
+              )}
               <div className="set-grid set-labels">
                 <span>Set</span>
                 <span>Weight (kg)</span>
