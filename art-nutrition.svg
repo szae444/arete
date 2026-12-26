@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" fill="none">
+  <defs>
+    <radialGradient id="n-glow" cx="76%" cy="32%" r="55%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.2"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#0b0b0b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="n-glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.26"/>
+      <stop offset="48%" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="n-rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="n-bowl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b2b2b"/>
+      <stop offset="100%" stop-color="#0e0e0e"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="#0b0b0b"/>
+  <rect width="800" height="420" fill="url(#n-glow)"/>
+  <!-- Horizon slate line -->
+  <line x1="0" y1="322" x2="800" y2="322" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1"/>
+  <!-- Liquid Glass Carafe -->
+  <g transform="translate(570, 88)">
+    <path d="M36 0h52l14 48 16 146a22 22 0 0 1-22 24H28a22 22 0 0 1-22-24L22 48 36 0Z" fill="url(#n-glass)" stroke="url(#n-rim)" stroke-width="1.6"/>
+    <path d="M14 134h96l6 60a22 22 0 0 1-22 24H30a22 22 0 0 1-22-24l6-60Z" fill="#ffffff" fill-opacity="0.12"/>
+    <ellipse cx="62" cy="134" rx="48" ry="8" fill="#ffffff" fill-opacity="0.24"/>
+  </g>
+  <!-- Matte Stoneware Vessel -->
+  <g transform="translate(385, 212)">
+    <path d="M10 18h196c0 58-40 94-98 94S10 76 10 18Z" fill="url(#n-bowl)" stroke="url(#n-rim)" stroke-width="1.5"/>
+    <ellipse cx="108" cy="18" rx="98" ry="15" fill="#171717" stroke="#ffffff" stroke-opacity="0.32" stroke-width="1.2"/>
+  </g>
+</svg>

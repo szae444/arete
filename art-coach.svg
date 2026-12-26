@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" fill="none">
+  <defs>
+    <radialGradient id="c-glow" cx="72%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.26"/>
+      <stop offset="42%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#070707" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="c-orb" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="28%" stop-color="#7a7a7a" stop-opacity="0.45"/>
+      <stop offset="68%" stop-color="#1a1a1a" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#070707" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="c-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.78"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.42"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="#070707"/>
+  <rect width="800" height="420" fill="url(#c-glow)"/>
+  <!-- Optical Caustic Orbital Rings -->
+  <g transform="translate(575, 210)">
+    <ellipse rx="190" ry="74" transform="rotate(-18)" stroke="url(#c-ring)" stroke-width="1.4" stroke-opacity="0.7"/>
+    <ellipse rx="154" ry="56" transform="rotate(22)" stroke="#ffffff" stroke-width="1" stroke-opacity="0.24"/>
+    <circle r="118" stroke="#ffffff" stroke-opacity="0.1" stroke-dasharray="4 6"/>
+    <!-- Sculptural Liquid Mercury / Obsidian Prism Core -->
+    <circle r="76" fill="url(#c-orb)" stroke="url(#c-ring)" stroke-width="1.8"/>
+    <path d="M0-42 12-12 42 0 12 12 0 42-12 12-42 0-12-12Z" fill="#ffffff" fill-opacity="0.88"/>
+  </g>
+</svg>
