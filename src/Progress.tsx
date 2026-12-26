@@ -65,21 +65,34 @@ export default function Progress({
         <section className="panel content-panel">
           <SectionTitle title="Training volume" />
           <p className="muted">Weight × reps, from your completed sets.</p>
-          <div className="bar-chart" aria-label="Weekly volume in kilograms">
-            {weeks.map((week, i) => (
-              <div className="chart-column" key={week.label}>
-                <span>{week.value.toLocaleString()} kg</span>
-                <div className="bar-space">
-                  <i
-                    className={i === 3 ? "current" : ""}
-                    style={{
-                      height: `${week.value ? Math.max(4, (week.value / max) * 100) : 1}%`,
-                    }}
-                  />
+          <div className="bar-chart-wrap">
+            <div className="bar-chart-grid" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
+            <div className="bar-chart" aria-label="Weekly volume in kilograms">
+              {weeks.map((week, i) => (
+                <div
+                  className={`chart-column ${i === 3 ? "current" : ""}`}
+                  key={week.label}
+                >
+                  <span className="chart-value">
+                    {week.value.toLocaleString()} kg
+                  </span>
+                  <div className="bar-space">
+                    <i
+                      className={i === 3 ? "current" : ""}
+                      style={{
+                        height: `${week.value ? Math.max(4, (week.value / max) * 100) : 1}%`,
+                      }}
+                    />
+                  </div>
+                  <span className="chart-label">{week.label}</span>
                 </div>
-                <span>{week.label}</span>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </section>
         <section className="panel content-panel">

@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       VitePWA({
-        registerType: "prompt",
+        registerType: "autoUpdate",
         includeAssets: ["*.svg", "*.png", "*.jpg"],
         manifest: {
           name: "Arete — Your daily practice",

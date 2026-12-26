@@ -35,7 +35,28 @@ test("landing page is accessible, interactive, and launches into app", async ({
   await page.getByRole("tab", { name: "Progress" }).click();
   await page.getByRole("button", { name: "Open Arete" }).first().click();
   await expect(
-    page.getByRole("heading", { name: "Your daily practice." }),
+    page.getByRole("heading", { name: "What should we call you?" }),
+  ).toBeVisible();
+  const onboardAudit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(onboardAudit.violations).toEqual([]);
+  await page.getByLabel("Your name").fill("Seb");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("radio", { name: /Build strength/i }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel(/Current body weight/i).fill("72.5");
+  await page.getByRole("button", { name: "Review your space" }).click();
+  await expect(
+    page.getByRole("heading", { name: /You’re ready, Seb/i }),
+  ).toBeVisible();
+  await page.screenshot({
+    path: "docs/arete-onboarding.png",
+    fullPage: true,
+  });
+  await page.getByRole("button", { name: "Enter Arete" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Your daily practice, Seb." }),
   ).toBeVisible();
 });
 

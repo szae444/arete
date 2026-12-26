@@ -57,28 +57,34 @@ export default function Workout({
   return (
     <Modal title={draft.name} onClose={onClose} wide>
       <div className="session-overview">
-        <span>
-          <Timer size={18} />
+        <span className="telemetry-pill telemetry-time">
+          <Timer size={16} />
           {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
         </span>
-        <span>{complete} sets logged</span>
-        <span>{volume(draft).toLocaleString()} kg lifted</span>
+        <span className="telemetry-pill">{complete} sets logged</span>
+        <span className="telemetry-pill">
+          {volume(draft).toLocaleString()} kg lifted
+        </span>
       </div>
       <p className="helper">
         Use weights that suit you. Starter values are suggestions, not a
         prescription. Weight is per dumbbell for dumbbell exercises.
       </p>
       {(restEnd || paused !== null) && (
-        <div className="rest-timer" role="status">
-          <div>
-            <Timer size={20} />
+        <div
+          className={`rest-timer ${rest > 0 && paused === null ? "rest-active" : ""}`}
+          role="status"
+        >
+          <div className="rest-timer-main">
+            <span className="rest-pulse" aria-hidden="true" />
+            <Timer size={19} />
             <strong>
               {rest > 0
                 ? `Rest · ${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, "0")}`
                 : "Ready for your next set"}
             </strong>
           </div>
-          <div>
+          <div className="rest-timer-actions">
             {rest > 0 && (
               <button
                 className="icon-button"
@@ -107,6 +113,9 @@ export default function Workout({
             >
               <SkipForward size={18} />
             </button>
+          </div>
+          <div className="rest-progress" aria-hidden="true">
+            <span style={{ width: `${Math.min(100, (rest / 90) * 100)}%` }} />
           </div>
         </div>
       )}
@@ -141,7 +150,7 @@ export default function Workout({
               </div>
               {exercise.sets.map((set, si) => (
                 <div
-                  className={`set-grid ${set.done ? "set-done" : ""}`}
+                  className={`set-grid set-row ${set.done ? "set-done" : ""}`}
                   key={si}
                 >
                   <span>{si + 1}</span>

@@ -44,6 +44,8 @@ import Workout from "./Workout";
 import Settings from "./Settings";
 import Progress from "./Progress";
 import Landing from "./Landing";
+import Onboarding from "./Onboarding";
+import type { OnboardingResult } from "./Onboarding";
 
 type Tab = "Today" | "Training" | "Nutrition" | "Progress" | "Settings";
 type InstallEvent = Event & {
@@ -65,19 +67,15 @@ const fmtDate = (key: string) =>
   });
 export default function App() {
   const [initial] = useState(readStore);
-  const [view, setView] = useState<"landing" | "app">(() => {
+  const [view, setView] = useState<"landing" | "onboarding" | "app">(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      if (params.get("view") === "landing") return "landing";
-      if (
-        params.get("view") === "app" ||
-        localStorage.getItem("arete.entered") === "1" ||
-        localStorage.getItem(STORAGE_KEY) !== null
-      ) {
-        return "app";
-      }
+      const explicit = params.get("view");
+      if (explicit === "app" || explicit === "onboarding") return explicit;
+      if (explicit === "landing") return "landing";
+      if (initial.error) return "app";
     } catch {
-      return "app";
+      return "landing";
     }
     return "landing";
   });
@@ -162,16 +160,43 @@ export default function App() {
       },
     });
   const enterApp = () => {
+    let onboarded = false;
     try {
-      localStorage.setItem("arete.entered", "1");
+      onboarded = localStorage.getItem("arete.onboarded") === "1";
     } catch {}
+    setView(onboarded ? "app" : "onboarding");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+  const completeOnboarding = (result: OnboardingResult) => {
+    try {
+      localStorage.setItem("arete.onboarded", "1");
+    } catch {}
+    setData((prev) => ({
+      ...prev,
+      demo: false,
+      name: result.name,
+      goals: result.goals,
+      weights:
+        result.weightKg !== null
+          ? [
+              ...prev.weights.filter((w) => w.date !== today),
+              { id: uid(), date: today, value: result.weightKg },
+            ]
+          : prev.weights,
+    }));
     setView("app");
+    setTab("Today");
+    setNotice(
+      result.name
+        ? `Welcome, ${result.name}. Your space is ready.`
+        : "Your space is ready.",
+    );
     window.scrollTo({ top: 0, behavior: "instant" });
   };
   const openDemo = () => {
-    enterApp();
     if (!data.demo) {
       setData(demoStore());
+      setView("app");
       navigate("Today");
       setNotice("Demo mode: all entries shown are sample data.");
     }
@@ -353,6 +378,20 @@ export default function App() {
   }
   if (view === "landing") {
     return <Landing onEnterApp={enterApp} onOpenDemo={openDemo} />;
+  }
+  if (view === "onboarding") {
+    return (
+      <Onboarding
+        initialName={data.name}
+        initialGoals={data.goals}
+        onBackToLanding={() => {
+          setView("landing");
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }}
+        onComplete={completeOnboarding}
+        onExploreDemo={openDemo}
+      />
+    );
   }
   return (
     <div className="app">
